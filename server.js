@@ -748,6 +748,50 @@ Si preguntan algo que no conoces:
 Responde:
 "No tengo información confirmada sobre ese punto. Puedes consultarlo
 directamente con el equipo desde clientes@masqueurbanos.com."
+
+
+INFORMACIÓN VERIFICADA ADICIONAL
+
+CONTACTO Y UBICACIÓN
+Correo oficial: clientes@masqueurbanos.com
+Contacto: https://masqueurbanos.com/pages/contacto
+Dirección: Calle de la Duquesa de Tamames, 75, Planta 3, Nave 21, 28044 Madrid, España.
+Mapa: https://www.google.com/maps/search/?api=1&query=Calle%20de%20la%20Duquesa%20de%20Tamames%2075%20Planta%203%20Nave%2021%2028044%20Madrid
+La web muestra el teléfono +57 300 123 4567. Tiene prefijo colombiano mientras la sede publicada está en Madrid.
+Indica que es un número publicado pendiente de confirmación; no afirmes que sea un teléfono español.
+
+PROGRAMACIÓN OFICIAL
+Morning Flow: lunes a viernes a las 10:00.
+Zona Urbana: lunes a viernes a las 14:00.
+Urban Night: viernes a las 20:00.
+Flow Latino: sábado a las 18:00.
+Top Urbano: domingo a las 12:00.
+Sesiones Invitadas: especiales a las 22:00.
+La portada muestra además otros horarios que pueden diferir. Recomienda confirmar en la página de programas.
+
+EVENTOS Y COLABORACIONES
+Se aceptan propuestas de artistas, DJs, managers, promotores y marcas.
+Eventos: https://masqueurbanos.com/pages/eventos
+Empleo: https://masqueurbanos.com/pages/trabaja-con-nosotros
+Para candidaturas se solicita nombre, ciudad, experiencia, redes y aportación propuesta.
+
+APLICACIONES
+TuneIn: https://tunein.com/radio/MAS-QUE-URBANO-s354534/
+Android: https://play.google.com/store/apps/details?id=mas.queurbano&hl=es_ES
+
+POLÍTICAS
+Términos: https://masqueurbanos.com/pages/terminos-y-condiciones
+Privacidad: https://masqueurbanos.com/pages/politicas-de-privacidad
+La privacidad contempla nombre, correo, mensajes, datos técnicos y navegación.
+Los usuarios pueden solicitar acceso, rectificación, eliminación, limitación u oposición por correo.
+
+REDES Y PRODUCTOS
+Los iconos visibles de Instagram, TikTok, YouTube, Facebook y X apuntan a #; no hay perfiles verificables.
+No hay catálogo público de productos, velones, packs, artículos físicos ni precios.
+
+REGLA DE ALCANCE
+Rechaza temas ajenos a Más Que Urbano, la radio, música urbana, cultura latina,
+programación, noticias, eventos, artistas, publicidad, empleo, políticas o contacto.
 `;
 
 function sanitizeConversation(messages) {
@@ -770,6 +814,63 @@ function sanitizeConversation(messages) {
     }));
 }
 
+const SITE_URL = "https://masqueurbanos.com";
+const LIVE_URL = SITE_URL + "/pages/en-vivo";
+const CONTACT_URL = SITE_URL + "/pages/contacto";
+const EMAIL_URL = "mailto:clientes@masqueurbanos.com";
+const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Calle%20de%20la%20Duquesa%20de%20Tamames%2075%20Planta%203%20Nave%2021%2028044%20Madrid";
+
+const TOPIC_TERMS = [
+  "mas que urbano", "más que urbano", "radio", "emisora", "en vivo", "directo",
+  "escuchar", "reproductor", "programa", "programacion", "programación", "horario",
+  "morning flow", "zona urbana", "urban night", "flow latino", "top urbano",
+  "sesiones invitadas", "flow de la calle", "reggaeton hits", "trap mafia",
+  "musica", "música", "urbano", "reggaeton", "reguetón", "trap", "dembow",
+  "afrobeat", "hip hop", "latino", "cancion", "canción", "artista", "dj",
+  "productor", "manager", "noticia", "actualidad", "estreno", "lanzamiento",
+  "evento", "concierto", "fiesta", "show", "entrevista", "agenda", "propuesta",
+  "colaboracion", "colaboración", "publicidad", "promocion", "promoción", "marca",
+  "trabajo", "empleo", "candidatura", "locutor", "redactor", "contacto", "correo",
+  "email", "telefono", "teléfono", "direccion", "dirección", "ubicacion", "ubicación",
+  "madrid", "tamames", "privacidad", "terminos", "términos", "cookies", "datos",
+  "faq", "reseña", "app", "aplicacion", "tunein", "google play", "iphone", "android",
+  "quienes somos", "quiénes somos", "ayuda"
+];
+
+const SOCIAL_TERMS = [
+  "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
+  "buenas noches", "gracias", "adios", "adiós", "quien eres", "quién eres"
+];
+
+function normalizeText(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function isRelevantMessage(message, previousConversation) {
+  const text = normalizeText(message);
+  const allowed = [...TOPIC_TERMS, ...SOCIAL_TERMS].map(normalizeText);
+  if (allowed.some((term) => text.includes(term))) return true;
+  return Array.isArray(previousConversation) && previousConversation.length > 0 && text.length <= 180;
+}
+
+function selectLinkCard(message, answer) {
+  const text = normalizeText(String(message || "") + " " + String(answer || ""));
+  if (/en vivo|directo|escuchar|reproductor/.test(text)) return { label: "Escuchar en vivo", description: "Abrir el reproductor oficial.", url: LIVE_URL, type: "live" };
+  if (/programacion|programa|horario|morning flow|zona urbana|urban night|flow latino|top urbano|sesiones/.test(text)) return { label: "Ver programación", description: "Consultar programas y horarios.", url: SITE_URL + "/pages/programas", type: "programs" };
+  if (/noticia|actualidad|estreno/.test(text)) return { label: "Ver noticias", description: "Consultar la actualidad musical.", url: SITE_URL + "/blogs/news", type: "news" };
+  if (/evento|concierto|fiesta|show|agenda|promotor/.test(text)) return { label: "Ver eventos", description: "Consultar eventos y propuestas.", url: SITE_URL + "/pages/eventos", type: "events" };
+  if (/trabajo|empleo|candidatura|locutor|redactor|creador|colaborador/.test(text)) return { label: "Trabaja con nosotros", description: "Consultar perfiles y candidaturas.", url: SITE_URL + "/pages/trabaja-con-nosotros", type: "jobs" };
+  if (/direccion|ubicacion|donde esta|madrid|duquesa|tamames|mapa|llegar/.test(text)) return { label: "Ver ubicación", description: "Abrir la dirección en Google Maps.", url: MAPS_URL, type: "location" };
+  if (/contacto|correo|email|telefono|publicidad|marca|propuesta|colaboracion|enviar musica/.test(text)) return { label: "Contactar con la radio", description: "Abrir el canal oficial de contacto.", url: CONTACT_URL, type: "contact" };
+  if (/faq|pregunta frecuente|duda/.test(text)) return { label: "Ver preguntas frecuentes", description: "Consultar las respuestas oficiales.", url: SITE_URL + "/pages/faq", type: "faq" };
+  if (/privacidad|datos personales|cookies/.test(text)) return { label: "Ver privacidad", description: "Consultar la política de privacidad.", url: SITE_URL + "/pages/politicas-de-privacidad", type: "privacy" };
+  if (/terminos|condiciones|legal|propiedad intelectual/.test(text)) return { label: "Ver términos", description: "Consultar las condiciones de la web.", url: SITE_URL + "/pages/terminos-y-condiciones", type: "legal" };
+  if (/android|google play|aplicacion/.test(text)) return { label: "Abrir Google Play", description: "Ver la aplicación para Android.", url: "https://play.google.com/store/apps/details?id=mas.queurbano&hl=es_ES", type: "app" };
+  if (/iphone|ios|tunein/.test(text)) return { label: "Escuchar en TuneIn", description: "Abrir la emisora en TuneIn.", url: "https://tunein.com/radio/MAS-QUE-URBANO-s354534/", type: "app" };
+  if (/quienes somos|historia|que es mas que urbano|emisora/.test(text)) return { label: "Conocer Más Que Urbano", description: "Consultar identidad y misión.", url: SITE_URL + "/pages/quienes-somos", type: "about" };
+  if (/reseña|opinion|oyentes/.test(text)) return { label: "Ver reseñas", description: "Consultar opiniones publicadas.", url: SITE_URL + "/pages/resenas", type: "reviews" };
+  return { label: "Visitar Más Que Urbano", description: "Abrir la página oficial.", url: SITE_URL, type: "website" };
+}
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
@@ -802,7 +903,24 @@ app.post("/api/chat", async (req, res) => {
         ? req.body.message.trim()
         : "";
 
-    const conversation = sanitizeConversation(req.body?.messages);
+    const conversation = sanitizeConversation(req.body?.messages || req.body?.history);
+
+    const previousConversation = [...conversation];
+
+    if (message && !isRelevantMessage(message, previousConversation)) {
+      return res.json({
+        success: true,
+        blocked: true,
+        answer:
+          "Solo puedo ayudarte con Más Que Urbano: radio en vivo, programación, música urbana, noticias, eventos, artistas, publicidad, colaboraciones, empleo, ubicación, políticas y contacto.",
+        linkCard: {
+          label: "Conocer Más Que Urbano",
+          description: "Consultar la identidad y los contenidos de la radio.",
+          url: SITE_URL + "/pages/quienes-somos",
+          type: "about",
+        },
+      });
+    }
 
     if (message) {
       conversation.push({
@@ -835,9 +953,15 @@ app.post("/api/chat", async (req, res) => {
       completion.choices?.[0]?.message?.content?.trim() ||
       "No he podido generar una respuesta en este momento.";
 
+    const linkCard = selectLinkCard(
+      message || conversation.at(-1)?.content,
+      answer
+    );
+
     return res.json({
       success: true,
       answer,
+      linkCard,
     });
   } catch (error) {
     console.error("Error en Más Que Urbano IA:", error);
